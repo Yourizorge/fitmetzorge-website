@@ -235,18 +235,23 @@ mailForms.forEach((form) => {
     button.disabled = true;
     form.setAttribute("aria-busy", "true");
     status.textContent = "Je aanvraag wordt verzonden…";
+    // De verzenddienst is soms traag (tot ongeveer een minuut): geef dat aan en wacht lang genoeg.
+    const traag = setTimeout(() => {
+      status.textContent = "Je aanvraag wordt nog verzonden. Dit kan soms een minuut duren; sluit deze pagina niet.";
+    }, 6000);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 75000);
     let accepted = false;
     try {
       // Keep the existing recipient; AJAX lets failures retain the current form.
       const endpoint = new URL(form.action);
       endpoint.pathname = `/ajax${endpoint.pathname}`;
-      // FormSubmit verwerkt multipart (FormData) niet meer goed: verstuur als JSON.
+      // FormSubmit verwerkt multipart (FormData) niet goed. URL-gecodeerd werkt wel
+      // en vraagt geen extra CORS-voorcontrole, wat bij een trage dienst scheelt.
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Accept": "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(data)),
+        headers: { "Accept": "application/json" },
+        body: new URLSearchParams(data),
         signal: controller.signal
       });
       if (!response.ok) throw new Error("provider");
@@ -266,6 +271,7 @@ mailForms.forEach((form) => {
         : "We konden niet vaststellen of je aanvraag is ontvangen. Je gegevens blijven hier staan. Controleer je verbinding. Neem bij twijfel contact op via info@fitmetzorge.com voordat je opnieuw verzendt.";
     } finally {
       clearTimeout(timeout);
+      clearTimeout(traag);
       form.removeAttribute("aria-busy");
       if (!accepted) {
         pending = false;

@@ -56,9 +56,10 @@ const server = http.createServer((req, res) => {
           assert.equal(request.url(), 'https://formsubmit.co/ajax/info@fitmetzorge.com');
           assert.equal(request.method(), 'POST');
           payload = request.postData();
-          // FormSubmit geeft een serverfout (500) op multipart; de site moet JSON sturen.
-          assert.equal(request.headers()['content-type'], 'application/json');
-          assert.equal(JSON.parse(payload).email, 'synthetic@example.com');
+          // FormSubmit geeft een serverfout (500) op multipart; de site stuurt URL-gecodeerd (geen CORS-voorcontrole).
+          assert(request.headers()['content-type'].startsWith('application/x-www-form-urlencoded'));
+          payload = decodeURIComponent(payload.replace(/\+/g, ' '));
+          assert(payload.includes('email=synthetic@example.com'));
           await gate;
           if (scenario === 'network') return route.abort('internetdisconnected');
           if (scenario === 'timeout') return route.abort('timedout');
@@ -94,7 +95,7 @@ const server = http.createServer((req, res) => {
           assert(payload.includes('Duo Progressie'));
           assert(payload.includes('€31,25 p.p. per training - €500 per 4 weken totaal'));
         }
-        if (scenario === 'timeout') await page.clock.runFor(20001);
+        if (scenario === 'timeout') await page.clock.runFor(75001);
         release();
         if (scenario.endsWith('success')) {
           await page.waitForURL('**/bedankt.html');

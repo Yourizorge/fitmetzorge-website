@@ -56,7 +56,7 @@ const server = http.createServer((req, res) => {
           if (route.request().url().startsWith(base + '/')) return route.continue();
           if (route.request().url().startsWith('https://formsubmit.co/')) {
             assert.equal(route.request().url(), 'https://formsubmit.co/ajax/info@fitmetzorge.com');
-            payload = route.request().postData(); sent++;
+            payload = decodeURIComponent(route.request().postData().replace(/\+/g, ' ')); sent++;
             return route.fulfill({ contentType: 'application/json', body: '{"success":false,"message":"Intercepted test"}' });
           }
           return route.fulfill({ body: '' });
