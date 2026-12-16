@@ -242,10 +242,11 @@ mailForms.forEach((form) => {
       // Keep the existing recipient; AJAX lets failures retain the current form.
       const endpoint = new URL(form.action);
       endpoint.pathname = `/ajax${endpoint.pathname}`;
+      // FormSubmit verwerkt multipart (FormData) niet meer goed: verstuur als JSON.
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Accept": "application/json" },
-        body: data,
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(data)),
         signal: controller.signal
       });
       if (!response.ok) throw new Error("provider");

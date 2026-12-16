@@ -56,6 +56,9 @@ const server = http.createServer((req, res) => {
           assert.equal(request.url(), 'https://formsubmit.co/ajax/info@fitmetzorge.com');
           assert.equal(request.method(), 'POST');
           payload = request.postData();
+          // FormSubmit geeft een serverfout (500) op multipart; de site moet JSON sturen.
+          assert.equal(request.headers()['content-type'], 'application/json');
+          assert.equal(JSON.parse(payload).email, 'synthetic@example.com');
           await gate;
           if (scenario === 'network') return route.abort('internetdisconnected');
           if (scenario === 'timeout') return route.abort('timedout');
