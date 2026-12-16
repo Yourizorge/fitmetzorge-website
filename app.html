@@ -1,114 +1,125 @@
 <!doctype html>
 <html lang="nl">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Klantportaal | Fit Met Zorge</title>
-    <meta name="description" content="Bekijk de Fit Met Zorge webapp voor trainingsschema's, voedingsschema's, logs, voortgang, agenda en begeleiding.">
-    <link rel="stylesheet" href="styles.css?v=20261102-contrast">
-  </head>
-  <body>
-    <header class="site-header" data-header>
-      <a class="brand" href="index.html" aria-label="Fit Met Zorge home"><img src="fit-met-zorge-logo-gold.png" alt="Fit Met Zorge logo" width="1774" height="887" decoding="async"></a>
-      <button class="nav-toggle" type="button" aria-label="Menu openen" aria-expanded="false" data-nav-toggle><span></span><span></span><span></span></button>
-            <nav class="site-nav" aria-label="Hoofdnavigatie" data-nav>
-        <a href="index.html">Home</a>
-        <a href="coaching.html">Coaching</a>
-        <a class="active" href="app.html">App</a>
-        <a href="resultaten.html">Resultaten</a>
-        <a href="over-mij.html">Over mij</a>
-        <a href="tarieven.html">Tarieven</a>
-        <a href="contact.html">Contact</a>
-        <a class="nav-login" href="https://appfmz.nl">Inloggen</a>
-      </nav>
-    </header>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De Fit Met Zorge app | Fit Met Zorge</title>
+<meta name="description" content="Met de Fit Met Zorge app heb je training, voeding, herstel, agenda en voortgang op één plek, op telefoon, tablet en laptop.">
+<link rel="canonical" href="https://www.fitmetzorge.com/app.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Fit Met Zorge">
+<meta property="og:title" content="De Fit Met Zorge app | Fit Met Zorge">
+<meta property="og:description" content="Met de Fit Met Zorge app heb je training, voeding, herstel, agenda en voortgang op één plek, op telefoon, tablet en laptop.">
+<meta property="og:url" content="https://www.fitmetzorge.com/app.html">
+<meta property="og:image" content="https://www.fitmetzorge.com/img/youri-portret-hero.webp">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#30566A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261216">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Fit Met Zorge", "description": "Personal training, duo training en online coaching door Youri Zorge in Hoogerheide.", "url": "https://www.fitmetzorge.com/", "logo": "https://www.fitmetzorge.com/img/logo-compact-fjord-440.png", "image": "https://www.fitmetzorge.com/img/youri-portret-hero.webp", "telephone": "+31630422117", "email": "info@fitmetzorge.com", "address": {"@type": "PostalAddress", "streetAddress": "Ouwe Raedthuysplein 16", "postalCode": "4631 VX", "addressLocality": "Hoogerheide", "addressCountry": "NL"}, "areaServed": ["Hoogerheide", "Woensdrecht", "Bergen op Zoom", "Online"], "priceRange": "€27,50 - €55 per training", "sameAs": ["https://www.instagram.com/fitmetzorge"], "founder": {"@type": "Person", "name": "Youri Zorge", "jobTitle": "Personal trainer"}}</script>
+</head>
+<body>
+<header class="kopbalk">
+  <div class="binnen">
+    <a class="merk" href="index.html" aria-label="Fit Met Zorge, naar de homepage"><img src="img/logo-compact-fjord-440.png" alt="Fit Met Zorge" width="440" height="114"></a>
+    <nav id="hoofdmenu" aria-label="Hoofdmenu">
+      <ul class="menu">
+        <li><a href="index.html">Home</a></li><li><a href="coaching.html">Coaching</a></li><li><a href="tarieven.html">Tarieven</a></li><li><a href="app.html" aria-current="page">App</a></li><li><a href="over-mij.html">Over mij</a></li><li><a href="contact.html">Contact</a></li>
+        <li class="alleen-mobiel"><a class="knop knop-fjord" href="contact.html">Plan je gratis intake</a></li>
+        <li class="alleen-mobiel inlog-mobiel"><a href="https://appfmz.nl">Inloggen voor klanten</a></li>
+      </ul>
+    </nav>
+    <div class="kop-rechts">
+      <a class="inlog" href="https://appfmz.nl">Inloggen</a>
+      <a class="knop knop-fjord" href="contact.html">Gratis intake</a>
+    </div>
+    <button class="menuknop" type="button" aria-controls="hoofdmenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="tekst">Menu</span></button>
+  </div>
+</header>
+<main>
 
-    <main>
-      <section class="page-hero app-hero">
-        <div class="section-head reveal">
-          <p class="eyebrow">Klantportaal</p>
-          <h1>Alles voor je traject op een plek.</h1>
-          <p>
-            De Fit Met Zorge app geeft klanten overzicht in training, voeding, herstel, agenda en voortgang. Gegevens blijven realtime gelijk op telefoon, tablet en laptop.
-          </p>
-          <a class="button primary" href="https://appfmz.nl">Inloggen in klantportaal</a>
-        </div>
-        <div class="device-showcase reveal" aria-label="Voorbeeld van de Fit Met Zorge app">
-          <div class="device laptop">
-            <div class="device-bar"></div>
-            <div class="app-screen">
-              <div class="app-topline"><span>Vandaag</span><strong>Training</strong></div>
-              <div class="workout-row"><span>Borst</span><strong>8 oefeningen</strong></div>
-              <div class="workout-row"><span>Water</span><strong>2.4 L</strong></div>
-              <div class="workout-row"><span>Slaap</span><strong>7u 45m</strong></div>
-              <div class="progress-line"><span></span></div>
-            </div>
-          </div>
-          <div class="device phone">
-            <div class="phone-notch"></div>
-            <div class="phone-card"><span>Voortgang</span><strong>+12%</strong></div>
-            <div class="phone-card"><span>Stappen</span><strong>8.200</strong></div>
-            <div class="phone-card"><span>Welzijn</span><strong>Goed</strong></div>
-          </div>
-        </div>
-      </section>
+<section class="paginakop" aria-labelledby="titel">
+  <div class="binnen">
+    <p class="label">De app</p>
+    <h1 id="titel">Alles voor je traject op één plek.</h1>
+    <p class="intro">De Fit Met Zorge app geeft je overzicht in training, voeding, herstel en voortgang. Op je telefoon, tablet en laptop zie je steeds hetzelfde.</p><div class="acties"><a class="knop knop-sneeuw" href="https://appfmz.nl">Inloggen in de app</a></div>
+  </div>
+</section>
 
-      <section class="section">
-        <div class="section-head reveal">
-          <p class="eyebrow">Functies</p>
-          <h2>Je traject wordt meetbaar en overzichtelijk.</h2>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card reveal"><span>01</span><h3>Trainingsschema</h3><p>Bekijk je trainingen per week en dag met oefeningen, sets, reps en opmerkingen.</p></article>
-          <article class="feature-card reveal"><span>02</span><h3>Voedingsschema</h3><p>Ontvang voedingsopties per maaltijd en houd overzicht in je plan.</p></article>
-          <article class="feature-card reveal"><span>03</span><h3>Voedingslog</h3><p>Log per dag en maaltijd wat je hebt gegeten zodat bijsturing concreet wordt.</p></article>
-          <article class="feature-card reveal"><span>04</span><h3>Stappen</h3><p>Houd dagelijkse activiteit bij en zie of je beweegdoelen consistent worden gehaald.</p></article>
-          <article class="feature-card reveal"><span>05</span><h3>Water</h3><p>Registreer je vochtinname per dag en bouw betere gewoontes op.</p></article>
-          <article class="feature-card reveal"><span>06</span><h3>Slaap</h3><p>Volg slaapduur en herstel zodat training en belasting beter afgestemd worden.</p></article>
-          <article class="feature-card reveal"><span>07</span><h3>Welzijn</h3><p>Leg energie, stress en gevoel vast voor betere coaching op het juiste moment.</p></article>
-          <article class="feature-card reveal"><span>08</span><h3>Voortgang</h3><p>Bekijk gewicht, metingen en ontwikkelingen over tijd.</p></article>
-          <article class="feature-card reveal"><span>09</span><h3>Agenda</h3><p>Alle afspraken en trainingsmomenten blijven overzichtelijk bij elkaar.</p></article>
-          <article class="feature-card reveal"><span>10</span><h3>Begeleiding</h3><p>Coach en klant werken met dezelfde data, zodat feedback sneller en gerichter wordt.</p></article>
-        </div>
-      </section>
+<section aria-labelledby="functies-titel" style="padding-top:clamp(24px,4vw,48px)">
+  <div class="binnen">
+    <div class="sectiekop">
+      <h2 id="functies-titel">Wat zit erin?</h2>
+      <p>Alles wat je invult, staat bij de juiste datum en is ook voor mij zichtbaar.</p>
+    </div>
+    <div class="groepen"><div class="groep"><span class="icoon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><h3>Training</h3><ul class="streepjes"><li>Trainingsschema per week en dag, met oefeningen, sets, herhalingen en opmerkingen</li><li>Agenda met al je afspraken en trainingsmomenten</li></ul></div><div class="groep"><span class="icoon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2-1.5-7-1-7 5 0 4 3 8 5 8 1 0 1.4-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-6-5-6.5-7-5Z"/><path d="M12 7c0-2 1-3.5 2.5-4.5"/></svg></span><h3>Voeding</h3><ul class="streepjes"><li>Voedingsschema met opties per maaltijd</li><li>Voedingslog per dag en maaltijd, zodat bijsturen concreet wordt</li></ul></div><div class="groep"><span class="icoon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span><h3>Herstel</h3><ul class="streepjes"><li>Slaap en welzijn: energie, stress en gevoel</li><li>Stappen en water per dag</li></ul></div><div class="groep"><span class="icoon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="m8 15 3.5-4 3 2.5L19 8"/></svg></span><h3>Voortgang</h3><ul class="streepjes"><li>Gewicht, metingen en ontwikkeling over tijd</li><li>Coach en klant werken met dezelfde gegevens, dus feedback is sneller</li></ul></div></div>
+  </div>
+</section>
 
-      <section class="section sync-section">
-        <div class="sync-copy reveal">
-          <p class="eyebrow">Realtime synchronisatie</p>
-          <h2>Telefoon, tablet en laptop blijven gelijk.</h2>
-          <p>
-            Alles wat een klant invult, blijft gekoppeld aan de juiste datum en wordt zichtbaar voor de coach. Zo ontstaat een professioneel systeem voor dagelijkse begeleiding.
-          </p>
-        </div>
-        <div class="sync-devices reveal" aria-hidden="true">
-          <span>Telefoon</span>
-          <span>Tablet</span>
-          <span>Laptop</span>
-        </div>
-      </section>
+<section class="donker" aria-labelledby="sync-titel">
+  <div class="binnen app-grid">
+    <div>
+      <div class="sectiekop">
+        <h2 id="sync-titel">Telefoon, tablet en laptop blijven gelijk.</h2>
+        <p>Vul je iets in op je telefoon, dan zie je het meteen op je laptop. En ik zie het ook, zodat ik op tijd kan bijsturen.</p>
+      </div>
+      <ul class="apparaten" aria-label="Werkt op">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Telefoon</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/></svg>Tablet</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/></svg>Laptop</li>
+      </ul>
+    </div>
+    <div><div class="toestel" role="img" aria-label="Voorbeeld van het dagoverzicht in de app">
+  <div class="bovenk"><img src="img/logo-compact-fjord-440.png" alt=""><span>Vandaag</span></div>
+  <p class="groet">Goedemorgen</p>
+  <div class="blok"><div class="titel">Training</div><div class="waarde">Benen en core, 6 oefeningen</div></div>
+  <div class="duo">
+    <div class="blok"><div class="titel">Water</div><div class="waarde">1,6 van 2,5 L</div><div class="balk"><i style="--w:64%"></i></div></div>
+    <div class="blok"><div class="titel">Stappen</div><div class="waarde">6.400</div><div class="balk"><i style="--w:58%"></i></div></div>
+  </div>
+  <div class="blok"><div class="titel">Check-in van je coach</div><div class="waarde">Morgen, 19:00</div></div>
+</div>
+<p class="illustratie">Illustratie met voorbeeldgegevens</p></div>
+  </div>
+</section>
 
-      <section class="section dark-cta">
-        <div class="reveal">
-          <p class="eyebrow">Klantportaal</p>
-          <h2>Ga direct naar de webapp.</h2>
-          <p>Log in om je schema, logs, agenda en voortgang te bekijken.</p>
-        </div>
-        <div class="cta-actions reveal">
-          <a class="button light" href="https://appfmz.nl">Inloggen in klantportaal</a>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-brand"><img src="fit-met-zorge-logo-gold.png" alt="Fit Met Zorge logo" width="1774" height="887" decoding="async"><p>Fit met Zorge zonder zorgen.</p></div>
-      <div class="footer-links"><a href="index.html">Home</a><a href="coaching.html">Coaching</a><a href="app.html">App</a><a href="resultaten.html">Resultaten</a><a href="over-mij.html">Over mij</a><a href="tarieven.html">Tarieven</a><a href="contact.html">Contact</a></div>
-      <div class="footer-contact"><a href="tel:+31630422117">0630422117</a><a href="mailto:info@fitmetzorge.com">info@fitmetzorge.com</a><a href="https://www.instagram.com/fitmetzorge" target="_blank" rel="noreferrer">@fitmetzorge</a></div>
-      <div class="footer-bottom"><span>&copy; 2026 Fit Met Zorge. Alle rechten voorbehouden.</span><a href="privacy.html">Privacyverklaring</a><a href="voorwaarden.html">Algemene voorwaarden</a></div>
-    </footer>
-    <script src="script.js"></script>
-  </body>
+<section class="slot" aria-labelledby="slot-titel">
+  <div class="binnen">
+    <div>
+      <h2 id="slot-titel">Begin met een gratis intake.</h2>
+      <p>Vertel waar je nu staat en waar je heen wilt. Daarna kijken we samen welk traject het beste past. Geen verplichting.</p>
+    </div>
+    <div class="slot-knoppen">
+      <a class="knop knop-fjord" href="contact.html">Intake aanvragen</a>
+      <a class="knop knop-rand" href="https://wa.me/31630422117"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8.5Z"/></svg>Stuur een WhatsApp</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="binnen">
+    <div>
+      <img src="img/logo-compact-sneeuw-660.png" alt="Fit Met Zorge" width="660" height="172">
+      <p class="slogan">Fit met Zorge zonder zorgen.</p>
+    </div>
+    <div>
+      <h2>Pagina's</h2>
+      <ul><li><a href="coaching.html">Coaching</a></li><li><a href="tarieven.html">Tarieven</a></li><li><a href="app.html">App</a></li><li><a href="over-mij.html">Over mij</a></li><li><a href="contact.html">Contact</a></li><li><a href="https://appfmz.nl">Inloggen voor klanten</a></li></ul>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <ul><li><a href="tel:+31630422117">06 30 42 21 17</a></li><li><a href="https://wa.me/31630422117">WhatsApp</a></li><li><a href="mailto:info@fitmetzorge.com">info@fitmetzorge.com</a></li><li><a href="https://www.instagram.com/fitmetzorge">@fitmetzorge</a></li><li>Anytime Fitness Hoogerheide<br>Ouwe Raedthuysplein 16, op afspraak</li></ul>
+    </div>
+    <div class="onder"><span>© 2026 Fit Met Zorge</span><a href="privacy.html">Privacyverklaring</a><a href="voorwaarden.html">Algemene voorwaarden</a></div>
+  </div>
+</footer>
+<div class="actiebalk" aria-label="Snel contact">
+  <a class="knop knop-rand-licht" href="https://wa.me/31630422117"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8.5Z"/></svg>WhatsApp</a>
+  <a class="knop knop-fjord" href="contact.html">Gratis intake</a>
+</div>
+<script src="script.js?v=20261216"></script>
+</body>
 </html>
-
-
-
-

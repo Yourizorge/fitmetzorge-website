@@ -1,22 +1,27 @@
-const header = document.querySelector("[data-header]");
-const navToggle = document.querySelector("[data-nav-toggle]");
-const nav = document.querySelector("[data-nav]");
+// Fit Met Zorge - website (huisstijl fjord, december 2026)
+// De verzendlogica van de formulieren (FormSubmit AJAX, foutafhandeling, bedankpagina)
+// is ongewijzigd overgenomen uit de vorige versie.
+const menuKnop = document.querySelector(".menuknop");
+const nav = document.getElementById("hoofdmenu");
 const planCards = document.querySelectorAll("[data-plan]");
-const planDetail = document.querySelector("[data-plan-detail]");
 const mailForms = document.querySelectorAll("[data-mail-form]");
-const reviewForm = document.querySelector("[data-review-form]");
-const reviewList = document.querySelector("[data-review-list]");
 const signupModal = document.querySelector("[data-signup-modal]");
 const signupPlan = document.querySelector("[data-signup-plan]");
 const signupTitle = document.querySelector("[data-signup-title]");
 const durationOptions = document.querySelector("[data-duration-options]");
 const signupCloseButtons = document.querySelectorAll("[data-signup-close]");
-const revealItems = document.querySelectorAll(".reveal");
-const reviewStorageKey = "fit-met-zorge-reviews";
-let headerScrolled = null;
-let headerTicking = false;
 let signupScrollY = 0;
 let signupTrigger = null;
+
+// Menu op telefoon en tablet
+function zetMenu(open) {
+  if (!menuKnop || !nav) return;
+  nav.classList.toggle("open", open);
+  menuKnop.setAttribute("aria-expanded", String(open));
+  menuKnop.querySelector(".tekst").textContent = open ? "Sluiten" : "Menu";
+}
+menuKnop?.addEventListener("click", () => zetMenu(!nav.classList.contains("open")));
+nav?.addEventListener("click", (event) => { if (event.target.closest("a")) zetMenu(false); });
 
 function syncSignupViewport() {
   if (!signupModal || signupModal.hidden) return;
@@ -24,7 +29,6 @@ function syncSignupViewport() {
   signupModal.style.setProperty("--signup-height", `${viewport?.height ?? window.innerHeight}px`);
   signupModal.style.setProperty("--signup-top", `${viewport?.offsetTop ?? 0}px`);
 }
-
 window.visualViewport?.addEventListener("resize", syncSignupViewport);
 window.visualViewport?.addEventListener("scroll", syncSignupViewport);
 window.addEventListener("resize", syncSignupViewport);
@@ -81,29 +85,6 @@ Object.values(planDetails).forEach((detail) => {
     "Voor nieuwe overeenkomsten; bestaande afspraken blijven ongewijzigd.");
 });
 
-function syncHeader() {
-  if (!header) return;
-  const scrolled = window.scrollY > 12;
-  if (scrolled === headerScrolled) return;
-  header.classList.toggle("scrolled", scrolled);
-  headerScrolled = scrolled;
-}
-
-function requestHeaderSync() {
-  if (headerTicking) return;
-  headerTicking = true;
-  requestAnimationFrame(() => {
-    syncHeader();
-    headerTicking = false;
-  });
-}
-
-function closeMenu() {
-  document.body.classList.remove("menu-open");
-  header?.classList.remove("menu-open");
-  navToggle?.setAttribute("aria-expanded", "false");
-}
-
 function renderDurations(detail) {
   if (!durationOptions) return;
   const options = detail.durations || [];
@@ -157,52 +138,6 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function getStoredReviews() {
-  try {
-    return JSON.parse(localStorage.getItem(reviewStorageKey) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function storeReviews(reviews) {
-  localStorage.setItem(reviewStorageKey, JSON.stringify(reviews.slice(0, 20)));
-}
-
-function createReviewCard(review) {
-  const score = Math.max(1, Math.min(5, Number.parseInt(review.score, 10) || 5));
-  const article = document.createElement("article");
-  article.className = "review-card";
-  article.innerHTML = `
-    <span class="review-score rating-stars" aria-label="${score} van 5 sterren">${"&#9733;".repeat(score)}${"&#9734;".repeat(5 - score)}</span>
-    <h3>${escapeHtml(review.name)}</h3>
-    <p>${escapeHtml(review.text)}</p>
-  `;
-  return article;
-}
-
-function renderStoredReviews() {
-  if (!reviewList) return;
-  const reviews = getStoredReviews();
-  reviews.forEach((review) => {
-    reviewList.prepend(createReviewCard(review));
-  });
-}
-
-syncHeader();
-window.addEventListener("scroll", requestHeaderSync, { passive: true });
-
-navToggle?.addEventListener("click", () => {
-  const open = !header?.classList.contains("menu-open");
-  document.body.classList.toggle("menu-open", open);
-  header?.classList.toggle("menu-open", open);
-  navToggle.setAttribute("aria-expanded", String(open));
-});
-
-nav?.addEventListener("click", (event) => {
-  if (event.target.closest("a")) closeMenu();
-});
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Tab" && signupModal && !signupModal.hidden) {
     const controls = [...signupModal.querySelectorAll("button, input, textarea, a[href]")]
@@ -218,31 +153,68 @@ document.addEventListener("keydown", (event) => {
     }
   }
   if (event.key === "Escape") {
-    closeMenu();
+    if (nav?.classList.contains("open")) { zetMenu(false); menuKnop.focus(); }
     closeSignup();
   }
 });
 
+// Pakketkeuze (calculatorknop of online coaching) opent het aanmeldvenster
 planCards.forEach((card) => {
   card.addEventListener("click", () => {
     const detail = planDetails[card.dataset.plan];
-    if (!detail || !planDetail) return;
-    planCards.forEach((item) => item.classList.toggle("active", item === card));
-    planDetail.innerHTML = `
-      <p class="eyebrow">Geselecteerd pakket</p>
-      <h2>${detail.title}</h2>
-      <p>${detail.text}</p>
-      <ul>${detail.points.map((point) => `<li>${point}</li>`).join("")}</ul>
-    `;
+    if (!detail) return;
     openSignup(detail);
   });
 });
-
 signupCloseButtons.forEach((button) => button.addEventListener("click", closeSignup));
+signupModal?.addEventListener("click", (event) => { if (event.target === signupModal) closeSignup(); });
 
-signupModal?.addEventListener("click", (event) => {
-  if (event.target === signupModal) closeSignup();
-});
+// Prijscalculator (tarieven)
+const calc = document.querySelector(".calculator");
+if (calc) {
+  const prijzen = JSON.parse(calc.dataset.prijzen);
+  const eur = (x) => "€" + x.toLocaleString("nl-NL", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 });
+  const uit = (n) => calc.querySelector(`[data-uit="${n}"]`);
+  const reken = () => {
+    const f = calc.querySelector('input[name="freq"]:checked').value;
+    const p = calc.querySelector('input[name="pers"]:checked').value;
+    const [naam, totaal, per, plan] = prijzen[`${p}-${f}`];
+    uit("naam").textContent = naam;
+    uit("badge").textContent = f === "2" ? "Meest gekozen" : "";
+    uit("totaal").textContent = eur(totaal);
+    uit("totaal-uitleg").textContent = p === "2" ? "per 4 weken, voor 2 personen" : "per 4 weken";
+    uit("per").textContent = eur(per);
+    uit("pp").textContent = p === "2" ? " per persoon" : "";
+    uit("aantal").textContent = String(Number(f) * 4);
+    uit("knop").textContent = `Kies ${naam}`;
+    if (plan) uit("knop").dataset.plan = plan;
+  };
+  calc.addEventListener("change", reken);
+  reken();
+}
+
+// Stappen klimmen één voor één in beeld
+const klims = document.querySelectorAll(".klim");
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((items) => items.forEach((it) => {
+    if (it.isIntersecting) { it.target.classList.add("zichtbaar"); io.unobserve(it.target); }
+  }), { threshold: 0.25 });
+  klims.forEach((k) => io.observe(k));
+} else {
+  klims.forEach((k) => k.classList.add("zichtbaar"));
+}
+
+// Actiebalk op telefoon: verbergen als de onderste knoppen, de footer of een formulier in beeld zijn
+const balk = document.querySelector(".actiebalk");
+const doelen = document.querySelectorAll(".slot, footer, .formulier");
+if (balk && doelen.length && "IntersectionObserver" in window) {
+  const zichtbaar = new Set();
+  const io2 = new IntersectionObserver((items) => {
+    items.forEach((it) => (it.isIntersecting ? zichtbaar.add(it.target) : zichtbaar.delete(it.target)));
+    balk.classList.toggle("weg", zichtbaar.size > 0);
+  });
+  doelen.forEach((d) => io2.observe(d));
+}
 
 mailForms.forEach((form) => {
   let pending = false;
@@ -311,44 +283,4 @@ if (receipt) {
       receipt.textContent = "Fit Met Zorge heeft je aanvraag ontvangen en zal snel contact met je opnemen.";
     }
   } catch {}
-}
-
-renderStoredReviews();
-
-reviewForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const data = new FormData(reviewForm);
-  const review = {
-    name: String(data.get("Naam") || "").trim(),
-    score: String(data.get("Score") || "5").trim(),
-    text: String(data.get("Review") || "").trim()
-  };
-  const status = reviewForm.querySelector("[data-review-status]");
-
-  if (!review.name || !review.text) {
-    if (status) status.textContent = "Vul je naam en review in.";
-    return;
-  }
-
-  const reviews = getStoredReviews();
-  reviews.unshift(review);
-  storeReviews(reviews);
-  reviewList?.prepend(createReviewCard(review));
-  reviewForm.reset();
-  if (status) status.textContent = "Bedankt, je review staat op de pagina.";
-});
-
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("in-view");
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  revealItems.forEach((item) => revealObserver.observe(item));
-} else {
-  revealItems.forEach((item) => item.classList.add("in-view"));
 }

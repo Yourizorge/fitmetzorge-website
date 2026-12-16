@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.route('**/*', r => r.request().method() === 'GET' && r.request().url().startsWith(base + '/') ? r.continue() : r.fulfill({ body: '' }));
-      for (const [file, selector] of [['index.html', '.premium-panel'], ['tarieven.html', '.plan-detail']]) {
+      for (const [file, selector] of [['index.html', '.pakket.hoofd'], ['tarieven.html', '.uitkomst']]) {
         await page.goto(base + '/' + file);
         const card = page.locator(selector);
         await card.scrollIntoViewIfNeeded();
@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
           const blend = (fg, bg) => fg.slice(0, 3).map((v, i) => v * (fg[3] ?? 1) + bg[i] * (1 - (fg[3] ?? 1)));
           const luminance = c => c.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
           const bg = blend(rgb(getComputedStyle(el).backgroundColor), rgb(getComputedStyle(document.documentElement).backgroundColor));
-          return [...el.querySelectorAll('h2, li, p:not(.eyebrow), .metric-row span, .metric-row strong')].map(node => {
+          return [...el.querySelectorAll('h2, h3, li, p:not(.eyebrow), .metric-row span, .metric-row strong')].map(node => {
             const fg = blend(rgb(getComputedStyle(node).color), bg);
             const a = luminance(fg), b = luminance(bg);
             return { text: node.textContent.trim(), ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };

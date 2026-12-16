@@ -6,6 +6,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
+// Nieuwe huisstijl (dec 2026): pakketten kies je met de prijscalculator; de knop opent het aanmeldvenster.
+const PAKKET_KEUZE = { 'single-basis': ['1', '1'], 'single-progressie': ['1', '2'], 'single-transformatie': ['1', '3'], 'duo-basis': ['2', '1'], 'duo-progressie': ['2', '2'], 'duo-transformatie': ['2', '3'] };
+async function zetPakket(page, key) {
+  if (key === 'online-coaching') return page.locator('[data-plan="online-coaching"]');
+  const [pers, freq] = PAKKET_KEUZE[key];
+  for (const [naam, waarde] of [['pers', pers], ['freq', freq]]) {
+    const keuze = page.locator(`input[name=${naam}][value="${waarde}"]`);
+    if (!(await keuze.isChecked())) await page.locator('.calculator label', { has: keuze }).click();
+    if (!(await keuze.isChecked())) throw new Error(`keuze ${naam}=${waarde} niet gezet`);
+  }
+  return page.locator(`[data-uit="knop"][data-plan="${key}"]`);
+}
+async function kiesPakket(page, key) { await (await zetPakket(page, key)).click(); }
+
 const server = http.createServer((req, res) => {
   if (req.url === '/favicon.ico') { res.writeHead(204).end(); return; }
   const file = path.join(root, new URL(req.url, 'http://localhost').pathname);
@@ -53,21 +67,17 @@ const server = http.createServer((req, res) => {
         });
         await page.goto(`${base}/${pageName}.html`);
         if (scenario === 'timeout') await page.clock.install();
-        if (pageName === 'tarieven') await page.locator('[data-plan="duo-progressie"]').click();
+        if (pageName === 'tarieven') await kiesPakket(page, 'duo-progressie');
         const form = page.locator('[data-mail-form]');
         await form.locator('[type=submit]').click();
         assert.equal(requests, 0, 'empty form must not submit');
         await form.locator('[name=Naam]').fill('Synthetische Test');
         await form.locator('[name=email]').fill('invalid');
         await form.locator('[name=Telefoonnummer]').fill('0600000000');
-        await form.locator('[name=Leeftijd]').fill('11');
         await form.locator('[name=Doel]').fill('Synthetische test, geen echte aanvraag');
         await form.locator('[type=submit]').click();
         assert.equal(requests, 0);
         await form.locator('[name=email]').fill('synthetic@example.com');
-        await form.locator('[type=submit]').click();
-        assert.equal(requests, 0, 'age validation');
-        await form.locator('[name=Leeftijd]').fill('30');
         await form.evaluate(f => { f.requestSubmit(); f.requestSubmit(); });
         await page.waitForFunction(() => document.querySelector('[type=submit]').disabled);
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -108,10 +118,11 @@ const server = http.createServer((req, res) => {
       await page.goto(`${base}/tarieven.html`);
       for (const largeText of [false, true]) {
         if (largeText) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-        await page.locator('[data-plan="single-basis"]').scrollIntoViewIfNeeded();
+        const basisKnop = await zetPakket(page, 'single-basis');
+        await basisKnop.scrollIntoViewIfNeeded();
         // Capture at the actual click, after Playwright has scrolled the button into view.
         await page.evaluate(() => document.addEventListener('click', () => { window.testScrollBeforeOpen = window.scrollY; }, { capture: true, once: true }));
-        await page.locator('[data-plan="single-basis"]').click();
+        await basisKnop.click();
         const before = await page.evaluate(() => window.testScrollBeforeOpen);
         const dialog = page.locator('.signup-dialog');
         await page.locator('[name=Doel]').fill('Scrolltest');
@@ -128,7 +139,7 @@ const server = http.createServer((req, res) => {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page horizontal overflow');
         await page.keyboard.press('Escape');
         assert.equal(await page.evaluate(() => window.scrollY), before, 'restore page scroll');
-        await page.locator('[data-plan="duo-progressie"]').click();
+        await kiesPakket(page, 'duo-progressie');
         assert.equal(await page.locator('[data-signup-plan]').inputValue(), 'Duo Progressie');
         assert.equal(await page.locator('[name=Doel]').inputValue(), 'Scrolltest');
         await page.locator('[data-signup-close]').click();
@@ -147,7 +158,7 @@ const server = http.createServer((req, res) => {
         assert(await contact.locator('[data-mail-form]').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'contact horizontal overflow');
         assert(await contact.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(await contact.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => ({ tag: el.tagName, class: el.className, right: el.getBoundingClientRect().right })))));
         const button = await contact.locator('[type=submit]').boundingBox();
-        assert(button.y >= 0 && button.y + button.height <= viewport.height);
+        assert(button.y >= 0 && button.y + button.height <= viewport.height, JSON.stringify({ viewport, largeText, button }));
         checks++;
       }
       await contact.close();
@@ -155,14 +166,14 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
     await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ body: '' }));
     await page.goto(`${base}/tarieven.html`);
-    for (const key of await page.locator('[data-plan]').evaluateAll(cards => cards.map(c => c.dataset.plan))) {
-      await page.locator(`[data-plan="${key}"]`).click();
+    for (const key of [...Object.keys(PAKKET_KEUZE), 'online-coaching']) {
+      await kiesPakket(page, key);
       const expected = await page.evaluate(key => planDetails[key], key);
       assert.equal(await page.locator('[data-signup-plan]').inputValue(), expected.title);
       assert.equal(await page.locator('[name="Duur / optie"]:checked').inputValue(), expected.durations[0]);
       await page.keyboard.press('Escape');
     }
-    await page.locator('[data-plan="single-basis"]').click();
+    await kiesPakket(page, 'single-basis');
     await page.evaluate(() => {
       Object.defineProperty(visualViewport, 'height', { configurable: true, value: 270 });
       Object.defineProperty(visualViewport, 'offsetTop', { configurable: true, value: 30 });
@@ -176,7 +187,7 @@ const server = http.createServer((req, res) => {
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload();
-    await page.locator('[data-plan="duo-progressie"]').click();
+    await kiesPakket(page, 'duo-progressie');
     await page.screenshot({ path: path.join(root, 'tests/desktop.png') });
     await page.close();
     console.log(`PASS: ${checks} form/scenario and viewport/text combinations; all outgoing requests intercepted.`);

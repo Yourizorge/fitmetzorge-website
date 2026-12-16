@@ -5,6 +5,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const root = path.resolve(__dirname, '..');
+// Nieuwe huisstijl (dec 2026): pakketten kies je met de prijscalculator; de knop opent het aanmeldvenster.
+const PAKKET_KEUZE = { 'single-basis': ['1', '1'], 'single-progressie': ['1', '2'], 'single-transformatie': ['1', '3'], 'duo-basis': ['2', '1'], 'duo-progressie': ['2', '2'], 'duo-transformatie': ['2', '3'] };
+async function zetPakket(page, key) {
+  if (key === 'online-coaching') return page.locator('[data-plan="online-coaching"]');
+  const [pers, freq] = PAKKET_KEUZE[key];
+  for (const [naam, waarde] of [['pers', pers], ['freq', freq]]) {
+    const keuze = page.locator(`input[name=${naam}][value="${waarde}"]`);
+    if (!(await keuze.isChecked())) await page.locator('.calculator label', { has: keuze }).click();
+    if (!(await keuze.isChecked())) throw new Error(`keuze ${naam}=${waarde} niet gezet`);
+  }
+  return page.locator(`[data-uit="knop"][data-plan="${key}"]`);
+}
+async function kiesPakket(page, key) { await (await zetPakket(page, key)).click(); }
+
 const expected = {
   'single-basis': ['Basis - 1 persoon', '50', '200', 4],
   'single-progressie': ['Progressie - 1 persoon', '47,50', '380', 8],
@@ -55,24 +69,22 @@ const server = http.createServer((req, res) => {
         assert(!/per maand|maandelijks|p\/m/i.test(await page.locator('body').innerText()));
         const terms = await page.locator('.pricing-terms').innerText();
         for (const text of ['inclusief btw', '28 dagen', '13 betaalperiodes per jaar', 'opzegtermijn van vier weken', '24 uur', 'Bestaande klantafspraken en contracten blijven ongewijzigd']) assert(terms.includes(text), JSON.stringify({ missing: text, terms }));
-        assert((await page.locator('.extra-pricing-grid').innerText()).includes('€520 totaal'));
-        assert((await page.locator('.extra-pricing-grid').innerText()).includes('€55'));
-        assert(!(await page.locator('.extra-pricing-grid').innerText()).includes('per 4 weken'));
+        const los = await page.locator('.los').innerText();
+        assert(los.includes('€520') && los.includes('10 trainingen') && los.includes('€55'));
+        assert(!los.includes('per 4 weken'));
         for (const [key, [title, session, total, count]] of Object.entries(expected)) {
-          const card = page.locator(`[data-plan="${key}"]`);
+          const card = await zetPakket(page, key);
           await card.scrollIntoViewIfNeeded();
-          const text = await card.innerText();
-          assert(text.includes(`€${total} per 4 weken`));
+          const text = await page.locator(key === 'online-coaching' ? '.online' : '.uitkomst').innerText();
+          assert(text.includes(`€${total}`) && text.includes('per 4 weken'), key + ': ' + text);
           assert(text.toLowerCase().includes('inclusief btw'));
           assert(text.includes('13 betaalperiodes per jaar'));
           if (count) {
-            assert(text.includes(`${count} trainingen per 4 weken`));
-            assert.equal(await card.locator('.session-price').evaluate(el => el.nextElementSibling.className), 'period-price');
-            assert((await card.locator('.session-price').innerText()).startsWith('€' + session));
+            assert(text.includes(`${count} trainingen per 4 weken`), key + ': ' + text);
+            assert((await page.locator('[data-uit="per"]').innerText()) === '€' + session, key + ' per training');
           }
-          if (key.startsWith('duo-')) assert(text.includes('totaal voor 2 personen') && text.includes('p.p. per training'));
-          assert(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1), key + ' card overflow: ' + JSON.stringify(await card.evaluate(el => ({ width: el.clientWidth, scroll: el.scrollWidth, children: [...el.children].map(c => ({ text: c.textContent, width: c.getBoundingClientRect().width, scroll: c.scrollWidth })) }))));
-          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page overflow');
+          if (key.startsWith('duo-')) assert(text.includes('voor 2 personen') && text.includes('per persoon'));
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page overflow ' + key + ' ' + JSON.stringify(await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, ...[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1 && !el.closest('table')).slice(0, 6).map(el => el.tagName + '.' + el.className + ' ' + Math.round(el.getBoundingClientRect().right))])));
           await card.focus();
           await page.keyboard.press('Enter');
           assert.equal(await page.locator('[data-signup-plan]').inputValue(), title);
@@ -98,7 +110,7 @@ const server = http.createServer((req, res) => {
           checks++;
         }
         if (!large && [375, 1440].includes(viewport.width)) {
-          const category = page.locator('.pricing-category').nth(1);
+          const category = page.locator('.calculator');
           await category.scrollIntoViewIfNeeded();
           await category.screenshot({ path: path.join(__dirname, `pricing-${viewport.width}.png`) });
         }
