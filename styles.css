@@ -432,7 +432,7 @@ body.signup-open{position:fixed;width:100%;overflow:hidden}
 }
 
 /* lange woorden (bij grote tekst of smalle schermen) netjes afbreken, nooit zijwaarts scrollen */
-h1,h2,h3{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+h1,h2,h3{overflow-wrap:break-word}
 p,li,dd,dt,b,span,summary,label,legend,a,.knop{overflow-wrap:anywhere}
 .knop{text-align:center;max-width:100%}
 .formulier input,.formulier textarea,.formulier button{scroll-margin-block:16px}
