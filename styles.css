@@ -354,7 +354,7 @@ footer .onder{grid-column:1/-1;border-top:1px solid rgba(201,218,225,.2);padding
   .calculator,.groepen{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .slot-knoppen{justify-content:flex-start}
   .actiebalk{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:10px var(--rand) calc(10px + env(safe-area-inset-bottom));background:rgba(247,248,246,.96);backdrop-filter:blur(10px);border-top:1px solid var(--lijn);box-shadow:0 -10px 30px rgba(35,65,79,.1);transition:transform .25s ease}
-  .actiebalk .knop{min-height:48px;padding:0 12px}
+  .actiebalk{grid-template-columns:auto 1fr}.actiebalk .knop{min-height:48px;padding:0 14px;white-space:nowrap;font-size:.95rem}
   .actiebalk.weg{transform:translateY(110%)}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .hero .binnen,.tweeluik,.app-grid,.slot .binnen,.verhaal,.contact-grid,.online{grid-template-columns:minmax(0,1fr)}
