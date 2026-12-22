@@ -344,7 +344,11 @@ footer .onder{grid-column:1/-1;border-top:1px solid rgba(201,218,225,.2);padding
   .menu .alleen-mobiel .knop{display:flex;width:100%;color:var(--sneeuw);min-height:50px;justify-content:center}
   .menuknop{display:inline-flex;gap:8px;min-height:44px;min-width:44px;align-items:center;justify-content:center;border:1px solid var(--lijn);border-radius:12px;background:var(--wit);color:var(--fjord);font:600 .95rem var(--tekst);padding:0 14px;cursor:pointer}
   .menuknop svg{width:20px;height:20px}
-  .kop-rechts{display:none}
+  .kop-rechts{display:flex;margin-left:auto;margin-right:10px;gap:0}
+  .kop-rechts,.kop-rechts .inlog,.menuknop{flex:none;white-space:nowrap}
+  .kop-rechts .knop{display:none}
+  .kop-rechts .inlog{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--fjord);color:var(--sneeuw);font-weight:600;font-size:.95rem}
+  .kop-rechts .inlog:hover{color:var(--sneeuw);text-decoration:none;background:var(--diep,#23414F)}
   .menu .inlog-mobiel{padding-top:6px}
   .menu .inlog-mobiel a{justify-content:center;color:var(--grijs);font-size:.95rem}
   .calculator,.groepen{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -437,3 +441,5 @@ p,li,dd,dt,b,span,summary,label,legend,a,.knop{overflow-wrap:anywhere}
 .knop{text-align:center;max-width:100%}
 .formulier input,.formulier textarea,.formulier button{scroll-margin-block:16px}
 .los>div>div{min-width:0;flex:1 1 10rem}
+/* small phones: room for "Inloggen" next to the menu button */
+@media (max-width:460px){.menuknop span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.menuknop{padding:0;width:44px}.kop-rechts{margin-right:8px}}
