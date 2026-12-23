@@ -22,3 +22,11 @@ test('the counter sends nothing personal and stores nothing on the website',()=>
  assert.deepEqual(sent,[['https://appfmz.nl/api/teller',{stap:'bezoek',bron:'instagram'},'omit']]);
  assert.deepEqual(store,{});
 });
+
+test('privacy texts (website and the PDF source) describe the anonymous count and the device flag',()=>{
+ for(const f of ['privacy.html','_bron/documenten/Privacyverklaring_FitMetZorge_v1.1.html']){
+  const s=fs.readFileSync(path.join(root,f),'utf8');
+  assert.doesNotMatch(s,/geen statistieken/,f);
+  assert.match(s,/anoniem/i,f);assert.match(s,/fmz_teller_beginscherm/,f);
+ }
+});
