@@ -1,6 +1,6 @@
 // Fit Met Zorge - website (huisstijl fjord, december 2026)
-// De verzendlogica van de formulieren (FormSubmit AJAX, foutafhandeling, bedankpagina)
-// is ongewijzigd overgenomen uit de vorige versie.
+// De formulieren gaan via de eigen app-server van Fit Met Zorge (appfmz.nl/api/website-contact),
+// die ze via Brevo (EU) naar info@fitmetzorge.com mailt. Geen externe formulierdienst meer; er wordt niets opgeslagen.
 const menuKnop = document.querySelector(".menuknop");
 const nav = document.getElementById("hoofdmenu");
 const planCards = document.querySelectorAll("[data-plan]");
@@ -216,12 +216,25 @@ if (balk && doelen.length && "IntersectionObserver" in window) {
   doelen.forEach((d) => io2.observe(d));
 }
 
+// Formuliervelden -> de velden die de app-server (appfmz.nl) verwacht. Andere velden gaan niet mee.
+const MAIL_FIELDS = {
+  "Naam": "naam", "email": "email", "Telefoonnummer": "telefoon", "Doel": "doel",
+  "Eventuele opmerkingen": "opmerkingen", "Voorkeur dag/tijd": "voorkeur",
+  "Pakket": "pakket", "Duur / optie": "duur", "_honey": "website"
+};
+const MAIL_DIRECT = "Mail je aanvraag naar info@fitmetzorge.com of stuur een WhatsApp naar 06 30 42 21 17.";
+const MAIL_ERRORS = {
+  mail_off: `Het formulier kan je aanvraag nu niet versturen. Je gegevens blijven hier staan. ${MAIL_DIRECT}`,
+  mail_failed: `Het versturen is niet gelukt. Je gegevens blijven hier staan. Probeer het later opnieuw. ${MAIL_DIRECT}`,
+  rate_limited: `Er zijn net al een paar aanvragen verstuurd. Je gegevens blijven hier staan. Probeer het over tien minuten opnieuw. ${MAIL_DIRECT}`,
+  invalid: `Controleer je gegevens: een veld is te lang of niet goed ingevuld. Je gegevens blijven hier staan. ${MAIL_DIRECT}`,
+  other: `Je aanvraag is niet bevestigd. Je gegevens blijven hier staan. Probeer later opnieuw. ${MAIL_DIRECT}`
+};
+
 mailForms.forEach((form) => {
   let pending = false;
   const status = form.querySelector("[data-form-status]");
-  const nextField = form.querySelector("[data-form-next]");
   const nextUrl = new URL("bedankt.html", window.location.href);
-  if (nextField) nextField.value = nextUrl.href;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (pending || !form.reportValidity()) return;
@@ -230,35 +243,36 @@ mailForms.forEach((form) => {
       status.textContent = "Je aanvraag kon niet worden verwerkt. Neem contact op via info@fitmetzorge.com.";
       return;
     }
+    const payload = { type: form.dataset.formType };
+    for (const [name, value] of data) {
+      if (MAIL_FIELDS[name] && typeof value === "string") payload[MAIL_FIELDS[name]] = value;
+    }
     pending = true;
     const button = form.querySelector("[type='submit']");
     button.disabled = true;
     form.setAttribute("aria-busy", "true");
     status.textContent = "Je aanvraag wordt verzonden…";
-    // De verzenddienst is soms traag (tot ongeveer een minuut): geef dat aan en wacht lang genoeg.
     const traag = setTimeout(() => {
-      status.textContent = "Je aanvraag wordt nog verzonden. Dit kan soms een minuut duren; sluit deze pagina niet.";
+      status.textContent = "Je aanvraag wordt nog verzonden. Sluit deze pagina niet.";
     }, 6000);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 75000);
+    const timeout = setTimeout(() => controller.abort(), 30000);
     let accepted = false;
     try {
-      // Keep the existing recipient; AJAX lets failures retain the current form.
-      const endpoint = new URL(form.action);
-      endpoint.pathname = `/ajax${endpoint.pathname}`;
-      // FormSubmit verwerkt multipart (FormData) niet goed. URL-gecodeerd werkt wel
-      // en vraagt geen extra CORS-voorcontrole, wat bij een trage dienst scheelt.
-      const response = await fetch(endpoint, {
+      // Eigen app-server van Fit Met Zorge (geen externe formulierdienst); die mailt via Brevo naar info@fitmetzorge.com.
+      const response = await fetch(form.dataset.endpoint, {
         method: "POST",
-        headers: { "Accept": "application/json" },
-        body: new URLSearchParams(data),
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "omit",
         signal: controller.signal
       });
-      if (!response.ok) throw new Error("provider");
-      const result = await response.json();
-      const activationRequired = /activat|confirm.*email|verify/i.test(String(result.message || ""));
-      if (activationRequired || !(result.success === true || result.success === "true")) {
-        throw new Error("provider");
+      let result = null;
+      try { result = await response.json(); } catch {}
+      if (!response.ok || !result || result.ok !== true) {
+        const error = new Error("provider");
+        error.code = result && typeof result.code === "string" ? result.code : "other";
+        throw error;
       }
       accepted = true;
       status.textContent = "Fit Met Zorge heeft je aanvraag ontvangen en zal snel contact met je opnemen.";
@@ -267,8 +281,8 @@ mailForms.forEach((form) => {
       window.location.assign(nextUrl.href);
     } catch (error) {
       status.textContent = error.message === "provider"
-        ? "De verzenddienst heeft je aanvraag niet bevestigd. Je gegevens blijven hier staan. Probeer later opnieuw of neem contact op via info@fitmetzorge.com."
-        : "We konden niet vaststellen of je aanvraag is ontvangen. Je gegevens blijven hier staan. Controleer je verbinding. Neem bij twijfel contact op via info@fitmetzorge.com voordat je opnieuw verzendt.";
+        ? (MAIL_ERRORS[error.code] || MAIL_ERRORS.other)
+        : `We konden niet vaststellen of je aanvraag is ontvangen. Je gegevens blijven hier staan. Controleer je verbinding. Neem bij twijfel contact op via info@fitmetzorge.com voordat je opnieuw verzendt.`;
     } finally {
       clearTimeout(timeout);
       clearTimeout(traag);

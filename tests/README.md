@@ -1,5 +1,10 @@
 # Websiteformuliercontrole — 8 september 2026
 
+> **Update 23 december 2026:** de formulieren gebruiken FormSubmit niet meer. Ze sturen JSON naar de eigen
+> app-server (`https://appfmz.nl/api/website-contact`, Render Frankfurt), die via Brevo (EU) één mail naar
+> info@fitmetzorge.com stuurt en niets opslaat. Spam: honeypot-veld en een limiet per IP-adres op de server.
+> FormSubmit-activatie is dus niet meer nodig. De tekst hieronder is de geschiedenis van september.
+
 Repository: Yourizorge/fitmetzorge-website, www.fitmetzorge.com.
 Startpunt: actuele remote main/HEAD `4c9da13df494ba39ad30cc422901f1f5deca2552`.
 De geopende map was een lege Git-initialisatie; origin is opgehaald en de

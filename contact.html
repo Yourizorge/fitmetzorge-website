@@ -54,15 +54,8 @@
 
 <section aria-label="Intake aanvragen" style="padding-top:clamp(24px,4vw,48px)">
   <div class="binnen contact-grid">
-    <form class="formulier" id="intake" action="https://formsubmit.co/info@fitmetzorge.com" method="POST" data-mail-form data-form-type="intake">
-      <input type="hidden" name="_subject" value="Nieuwe intake aanvraag Fit Met Zorge">
-      <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="Betaalperiode pakketten" value="Iedere vier weken (28 dagen); 13 betaalperiodes per jaar; inclusief btw; voor nieuwe overeenkomsten">
-        <input type="hidden" name="Opzegtermijn" value="Vier weken">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" data-form-next value="https://www.fitmetzorge.com/bedankt.html">
-        <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <input type="hidden" name="Aanvraag" value="Vrijblijvende intake; nog geen pakket gekozen">
+    <form class="formulier" id="intake" action="mailto:info@fitmetzorge.com?subject=Intake%20aanvragen" method="post" enctype="text/plain" data-mail-form data-form-type="intake" data-endpoint="https://appfmz.nl/api/website-contact">
+      <div class="form-honey" aria-hidden="true"><label for="intake-honey">Laat dit veld leeg</label><input type="text" id="intake-honey" name="_honey" tabindex="-1" autocomplete="off"></div>
       <h2>Intake aanvragen</h2>
       <p class="uitleg">Een intake is gratis en nog geen pakketkeuze.</p>
       <div class="velden">
@@ -70,11 +63,12 @@
         <div class="veld"><label for="email">E-mailadres</label><input id="email" name="email" type="email" autocomplete="email" required></div>
         <div class="veld"><label for="tel">Telefoonnummer</label><input id="tel" name="Telefoonnummer" type="tel" autocomplete="tel" inputmode="tel" required></div>
         <div class="veld"><label for="doel">Wat is je doel?</label><input id="doel" name="Doel" placeholder="Bijv. sterker worden, afvallen, fitter worden" required></div>
-        <div class="veld breed"><label for="opm">Opmerkingen <span class="hulp">(optioneel, bijvoorbeeld blessures of voorkeur voor dag en tijd)</span></label><textarea id="opm" name="Eventuele opmerkingen"></textarea></div>
+        <div class="veld breed"><label for="opm">Opmerkingen <span class="hulp">(optioneel, bijvoorbeeld wanneer je het liefst traint of een vraag vooraf)</span></label><textarea id="opm" name="Eventuele opmerkingen"></textarea></div>
       </div>
       <button class="knop knop-fjord" type="submit">Intake aanvragen</button>
       <p class="status" data-form-status role="status" aria-live="polite" aria-atomic="true"></p>
-      <p class="kleine-lettertjes">Ik gebruik je gegevens alleen om contact met je op te nemen over de intake. Je bericht gaat via FormSubmit naar mijn mailbox. Gezondheidsinformatie bespreken we liever bij de intake. Lees de <a href="privacy.html">privacyverklaring</a>.</p>
+      <noscript><p class="status">Dit formulier verstuurt alleen met JavaScript. Zonder JavaScript opent je mailprogramma; je kunt ook direct mailen naar <a href="mailto:info@fitmetzorge.com">info@fitmetzorge.com</a>.</p></noscript>
+      <p class="kleine-lettertjes">Ik gebruik je gegevens alleen om contact met je op te nemen over de intake. Je bericht gaat via de eigen server van Fit Met Zorge en de Europese maildienst Brevo naar mijn mailbox; er wordt niets van opgeslagen op de server. Gezondheidsinformatie bespreken we liever bij de intake. Lees de <a href="privacy.html">privacyverklaring</a>.</p>
     </form>
 
     <aside class="gegevens" aria-labelledby="gegevens-titel">

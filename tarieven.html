@@ -160,14 +160,8 @@
       <p>Inclusief btw. Betaling en facturatie iedere vier weken (28 dagen), 13 betaalperiodes per jaar. Opzegtermijn: vier weken. Minimaal 24 uur vooraf afzeggen is kosteloos; daarna wordt de training in rekening gebracht.</p>
       <p>Voor nieuwe overeenkomsten; bestaande afspraken blijven ongewijzigd.</p>
     </div>
-    <form class="formulier signup-form" action="https://formsubmit.co/info@fitmetzorge.com" method="POST" data-mail-form data-form-type="aanmelding">
-      <input type="hidden" name="_subject" value="Nieuwe pakket aanmelding Fit Met Zorge">
-      <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="Betaalperiode pakketten" value="Iedere vier weken (28 dagen); 13 betaalperiodes per jaar; inclusief btw; voor nieuwe overeenkomsten">
-        <input type="hidden" name="Opzegtermijn" value="Vier weken">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" data-form-next value="https://www.fitmetzorge.com/bedankt.html">
-        <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <form class="formulier signup-form" action="mailto:info@fitmetzorge.com?subject=Aanmelding%20pakket" method="post" enctype="text/plain" data-mail-form data-form-type="aanmelding" data-endpoint="https://appfmz.nl/api/website-contact">
+      <div class="form-honey" aria-hidden="true"><label for="signup-honey">Laat dit veld leeg</label><input type="text" id="signup-honey" name="_honey" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="Pakket" data-signup-plan value="">
       <fieldset class="duration-field">
         <legend>Pakket en betaalperiode</legend>
@@ -182,6 +176,8 @@
       </div>
       <button class="knop knop-fjord" type="submit">Aanmelding versturen</button>
       <p class="status" data-form-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p class="status">Dit formulier verstuurt alleen met JavaScript. Zonder JavaScript opent je mailprogramma; je kunt ook direct mailen naar <a href="mailto:info@fitmetzorge.com">info@fitmetzorge.com</a>.</p></noscript>
+      <p class="kleine-lettertjes">Je aanmelding gaat via de eigen server van Fit Met Zorge en de Europese maildienst Brevo naar info@fitmetzorge.com; er wordt niets van opgeslagen op de server. Lees de <a href="privacy.html">privacyverklaring</a>.</p>
     </form>
   </div>
 </div>
