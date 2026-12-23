@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
   let checks = 0;
   try {
     for (const pageName of process.env.LAYOUT_ONLY ? [] : ['contact', 'tarieven']) {
-      for (const scenario of ['success', 'string-success', 'network', 'http', 'rejected', 'activation', 'malformed', 'timeout']) {
+      for (const scenario of ['success', 'network', 'http', 'mail_off', 'rate_limited', 'rejected', 'malformed', 'timeout']) {
         console.log(`Testing ${pageName}: ${scenario}`);
         const page = await browser.newPage();
         const errors = [];
@@ -51,23 +51,26 @@ const server = http.createServer((req, res) => {
         await page.route('**/*', async route => {
           const request = route.request();
           if (request.url().startsWith(base)) return route.continue();
-          if (!request.url().startsWith('https://formsubmit.co/')) return route.fulfill({ body: '' });
+          if (!request.url().startsWith('https://appfmz.nl/api/website-contact')) return route.fulfill({ body: '' });
+          // Eigen app-server (geen FormSubmit): JSON, met CORS-voorcontrole vanaf de website.
+          const cors = { 'Access-Control-Allow-Origin': new URL(base).origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST' };
+          if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
           requests++;
-          assert.equal(request.url(), 'https://formsubmit.co/ajax/info@fitmetzorge.com');
+          assert.equal(request.url(), 'https://appfmz.nl/api/website-contact');
           assert.equal(request.method(), 'POST');
+          assert(request.headers()['content-type'].startsWith('application/json'));
           payload = request.postData();
-          // FormSubmit geeft een serverfout (500) op multipart; de site stuurt URL-gecodeerd (geen CORS-voorcontrole).
-          assert(request.headers()['content-type'].startsWith('application/x-www-form-urlencoded'));
-          payload = decodeURIComponent(payload.replace(/\+/g, ' '));
-          assert(payload.includes('email=synthetic@example.com'));
+          const json = JSON.parse(payload);
+          assert.equal(json.email, 'synthetic@example.com');
+          assert.equal(json.type, pageName === 'contact' ? 'intake' : 'aanmelding');
+          assert.equal(json.website, '');
           await gate;
           if (scenario === 'network') return route.abort('internetdisconnected');
           if (scenario === 'timeout') return route.abort('timedout');
-          const body = scenario === 'malformed' ? '<html>Blocked</html>' : JSON.stringify({
-            success: scenario === 'string-success' ? 'true' : scenario === 'rejected' ? 'false' : true,
-            message: scenario === 'activation' ? 'Please activate your email' : 'The form was submitted successfully.'
-          });
-          return route.fulfill({ status: scenario === 'http' ? 503 : 200, contentType: 'application/json', body });
+          const answers = { success: [200, { ok: true }], http: [500, { ok: false }], mail_off: [503, { ok: false, code: 'mail_off' }],
+            rate_limited: [429, { ok: false, code: 'rate_limited' }], rejected: [200, { ok: false }] };
+          const [status, value] = answers[scenario] || [200, null];
+          return route.fulfill({ status, headers: cors, contentType: 'application/json', body: value ? JSON.stringify(value) : '<html>Blocked</html>' });
         });
         await page.goto(`${base}/${pageName}.html`);
         if (scenario === 'timeout') await page.clock.install();
@@ -87,17 +90,16 @@ const server = http.createServer((req, res) => {
         await new Promise(resolve => setTimeout(resolve, 100));
         assert.equal(requests, 1, 'double submit sends one request');
         assert(payload.includes('synthetic@example.com'));
-        assert(payload.includes('Iedere vier weken (28 dagen); 13 betaalperiodes per jaar; inclusief btw; voor nieuwe overeenkomsten'));
-        assert(payload.includes('Vier weken'));
-        if (pageName === 'contact') assert(payload.includes('Vrijblijvende intake; nog geen pakket gekozen'));
-        assert(payload.includes(`${base}/bedankt.html`));
+        // Betaalperiode, opzegtermijn en 'vrijblijvende intake' zet de server zelf in de mail; de site stuurt alleen de velden.
+        assert.deepEqual(Object.keys(JSON.parse(payload)).sort(), (pageName === 'contact'
+          ? ['type', 'website', 'naam', 'email', 'telefoon', 'doel', 'opmerkingen'] : ['type', 'website', 'pakket', 'duur', 'naam', 'email', 'telefoon', 'voorkeur', 'doel']).sort());
         if (pageName === 'tarieven') {
-          assert(payload.includes('Duo Progressie'));
-          assert(payload.includes('€31,25 p.p. per training - €500 per 4 weken totaal'));
+          assert.equal(JSON.parse(payload).pakket, 'Duo Progressie');
+          assert(JSON.parse(payload).duur.includes('€31,25 p.p. per training - €500 per 4 weken totaal'));
         }
-        if (scenario === 'timeout') await page.clock.runFor(75001);
+        if (scenario === 'timeout') await page.clock.runFor(30001);
         release();
-        if (scenario.endsWith('success')) {
+        if (scenario === 'success') {
           await page.waitForURL('**/bedankt.html');
           assert.equal(await page.locator('h1').innerText(), 'Bedankt voor je aanvraag.');
           assert.equal(await page.locator('[data-form-receipt]').innerText(), 'Fit Met Zorge heeft je aanvraag ontvangen en zal snel contact met je opnemen.');
@@ -108,7 +110,9 @@ const server = http.createServer((req, res) => {
           await page.waitForFunction(() => !document.querySelector('[type=submit]').disabled);
           assert.equal(await form.locator('[name=Naam]').inputValue(), 'Synthetische Test');
           assert.equal(await form.locator('[name=email]').inputValue(), 'synthetic@example.com');
-          assert((await form.locator('[data-form-status]').innerText()).includes('gegevens blijven'));
+          const message = await form.locator('[data-form-status]').innerText();
+          assert(message.includes('gegevens blijven'));
+          if (scenario !== 'network' && scenario !== 'timeout') assert(message.includes('info@fitmetzorge.com'));
           assert(page.url().endsWith(`${pageName}.html`));
         }
         assert.deepEqual(errors, []);

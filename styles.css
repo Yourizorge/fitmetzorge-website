@@ -407,7 +407,7 @@ footer .onder .bedrijf{flex-basis:100%;margin:0 0 4px;line-height:1.6}
 }
 
 /* ---------- echte site: formulieren, aanmeldvenster en documenten ---------- */
-.form-honey{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.form-honey{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0}
 button.knop{font-family:var(--tekst)}
 .voorwaarden-kort{font-size:.9rem;color:var(--nevel);margin:-16px 0 22px}
 .online .voorwaarden-kort{margin:8px 0 0}

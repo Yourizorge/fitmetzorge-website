@@ -69,7 +69,7 @@ publieke HTML, JavaScript of CSS.
 1440×900 en 1920×1080, ieder met 100% en 200% tekst. Controleert bedragen,
 komma's, prijsvolgorde, btw/13 periodes, duo-betekenis, horizontale overflow,
 toetsenbordbediening, bereikbaarheid verzendknop, pakketnaam en requestinhoud.
-Alle FormSubmit-requests worden onderschept en afgewezen door de testfixture.
+Alle formulierverzendingen (naar de app-server, voorheen FormSubmit) worden onderschept en afgewezen door de testfixture.
 
 `node tests/forms.cjs`: beide formulieren; geldig/ongeldig, succes,
 provider-/netwerkfouten, time-out, dubbel verzenden, bedankroute, gegevensbehoud,

@@ -1,4 +1,4 @@
-// All external requests, including ALL FormSubmit submissions, are intercepted.
+// All external requests, including ALL form submissions to the app server, are intercepted.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -50,14 +50,16 @@ const server = http.createServer((req, res) => {
         const page = await browser.newPage({ viewport });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
-        page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+        page.on('console', msg => { if (msg.type() === 'error' && !/Failed to load resource/.test(msg.text())) errors.push(msg.text()); });
         let payload = '', sent = 0;
         await page.route('**/*', route => {
           if (route.request().url().startsWith(base + '/')) return route.continue();
-          if (route.request().url().startsWith('https://formsubmit.co/')) {
-            assert.equal(route.request().url(), 'https://formsubmit.co/ajax/info@fitmetzorge.com');
-            payload = decodeURIComponent(route.request().postData().replace(/\+/g, ' ')); sent++;
-            return route.fulfill({ contentType: 'application/json', body: '{"success":false,"message":"Intercepted test"}' });
+          if (route.request().url().startsWith('https://appfmz.nl/api/website-contact')) {
+            const cors = { 'Access-Control-Allow-Origin': new URL(base).origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST' };
+            if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+            assert.equal(route.request().url(), 'https://appfmz.nl/api/website-contact');
+            payload = route.request().postData(); sent++;
+            return route.fulfill({ status: 503, headers: cors, contentType: 'application/json', body: '{"ok":false,"code":"mail_off"}' });
           }
           return route.fulfill({ body: '' });
         });
@@ -100,9 +102,10 @@ const server = http.createServer((req, res) => {
           assert(button.y >= 0 && button.y + button.height <= viewport.height, 'submit not reachable');
           const previous = sent;
           await form.locator('[type=submit]').click();
-          await page.waitForFunction(() => document.querySelector('[data-form-status]').textContent.includes('niet bevestigd'));
+          await page.waitForFunction(() => document.querySelector('[data-form-status]').textContent.includes('info@fitmetzorge.com'));
           assert.equal(sent, previous + 1);
-          for (const value of [title, option, '28 dagen', '13 betaalperiodes per jaar', 'inclusief btw', 'Vier weken']) assert(payload.includes(value), 'missing payload: ' + value);
+          // Betaalperiode en opzegtermijn zet de server zelf in de mail; de site stuurt pakket en optie.
+          assert.equal(JSON.parse(payload).pakket, title);assert.equal(JSON.parse(payload).duur, option);
           assert(!/per maand|maandelijks|p\/m/i.test(payload));
           await page.keyboard.press('Escape');
           assert(await page.locator('[data-signup-modal]').isHidden());
