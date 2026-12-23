@@ -1,6 +1,10 @@
 /* Fit Met Zorge - ontwerpvoorbeeld huisstijl fjord (16-12-2026)
    Kleuren: fjord, diep fjord, fjordnevel, sneeuw. Koppen Zilla Slab, tekst Figtree.
    Het herkenningsteken is de "piste": een schuine helling onder elke paginakop. */
+/* Lettertypes staan op de eigen site (SIL Open Font License, zie fonts/ en licenties.html). Geen Google Fonts. */
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin.woff2) format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Zilla Slab";src:url(fonts/zilla-slab-600-latin.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Zilla Slab";src:url(fonts/zilla-slab-700-latin.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{
   --fjord:#30566A; --diep:#23414F; --nevel:#C9DAE1; --sneeuw:#F7F8F6;
   --inkt:#1C2E37; --grijs:#4E626C; --lijn:#D6E0E4; --wit:#FFFFFF; --zacht:#EEF3F5;
