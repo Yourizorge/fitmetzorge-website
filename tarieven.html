@@ -168,11 +168,11 @@
         <div class="duration-options" data-duration-options></div>
       </fieldset>
       <div class="velden">
-        <div class="veld"><label for="s-naam">Naam</label><input id="s-naam" name="Naam" autocomplete="name" required></div>
-        <div class="veld"><label for="s-email">E-mailadres</label><input id="s-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="veld"><label for="s-tel">Telefoonnummer</label><input id="s-tel" name="Telefoonnummer" type="tel" autocomplete="tel" inputmode="tel" required></div>
-        <div class="veld"><label for="s-tijd">Voorkeur dag en tijd <span class="hulp">(optioneel)</span></label><input id="s-tijd" name="Voorkeur dag/tijd" placeholder="Bijv. maandagavond"></div>
-        <div class="veld breed"><label for="s-doel">Wat is je doel?</label><textarea id="s-doel" name="Doel" rows="3" required></textarea></div>
+        <div class="veld"><label for="s-naam">Naam</label><input id="s-naam" name="Naam" autocomplete="name" maxlength="100" required></div>
+        <div class="veld"><label for="s-email">E-mailadres</label><input id="s-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div class="veld"><label for="s-tel">Telefoonnummer</label><input id="s-tel" name="Telefoonnummer" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" required></div>
+        <div class="veld"><label for="s-tijd">Voorkeur dag en tijd <span class="hulp">(optioneel)</span></label><input id="s-tijd" name="Voorkeur dag/tijd" maxlength="120" placeholder="Bijv. maandagavond"></div>
+        <div class="veld breed"><label for="s-doel">Wat is je doel?</label><textarea id="s-doel" name="Doel" rows="3" maxlength="1000" required></textarea></div>
       </div>
       <button class="knop knop-fjord" type="submit">Aanmelding versturen</button>
       <p class="status" data-form-status role="status" aria-live="polite" aria-atomic="true"></p>

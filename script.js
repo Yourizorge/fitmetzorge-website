@@ -226,8 +226,8 @@ const MAIL_DIRECT = "Mail je aanvraag naar info@fitmetzorge.com of stuur een Wha
 const MAIL_ERRORS = {
   mail_off: `Het formulier kan je aanvraag nu niet versturen. Je gegevens blijven hier staan. ${MAIL_DIRECT}`,
   mail_failed: `Het versturen is niet gelukt. Je gegevens blijven hier staan. Probeer het later opnieuw. ${MAIL_DIRECT}`,
-  rate_limited: `Er zijn net al een paar aanvragen verstuurd. Je gegevens blijven hier staan. Probeer het over tien minuten opnieuw. ${MAIL_DIRECT}`,
-  invalid: `Controleer je gegevens: een veld is te lang of niet goed ingevuld. Je gegevens blijven hier staan. ${MAIL_DIRECT}`,
+  rate_limited: `Er zijn net al een paar aanvragen verstuurd. Je gegevens blijven hier staan. Probeer het later opnieuw. ${MAIL_DIRECT}`,
+  invalid: `Controleer je gegevens: een veld is te lang of niet goed ingevuld, of er is nog geen pakket gekozen. Je gegevens blijven hier staan. ${MAIL_DIRECT}`,
   other: `Je aanvraag is niet bevestigd. Je gegevens blijven hier staan. Probeer later opnieuw. ${MAIL_DIRECT}`
 };
 

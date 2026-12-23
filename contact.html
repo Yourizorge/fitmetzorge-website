@@ -59,11 +59,11 @@
       <h2>Intake aanvragen</h2>
       <p class="uitleg">Een intake is gratis en nog geen pakketkeuze.</p>
       <div class="velden">
-        <div class="veld"><label for="naam">Naam</label><input id="naam" name="Naam" autocomplete="name" required></div>
-        <div class="veld"><label for="email">E-mailadres</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-        <div class="veld"><label for="tel">Telefoonnummer</label><input id="tel" name="Telefoonnummer" type="tel" autocomplete="tel" inputmode="tel" required></div>
-        <div class="veld"><label for="doel">Wat is je doel?</label><input id="doel" name="Doel" placeholder="Bijv. sterker worden, afvallen, fitter worden" required></div>
-        <div class="veld breed"><label for="opm">Opmerkingen <span class="hulp">(optioneel, bijvoorbeeld wanneer je het liefst traint of een vraag vooraf)</span></label><textarea id="opm" name="Eventuele opmerkingen"></textarea></div>
+        <div class="veld"><label for="naam">Naam</label><input id="naam" name="Naam" autocomplete="name" maxlength="100" required></div>
+        <div class="veld"><label for="email">E-mailadres</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div class="veld"><label for="tel">Telefoonnummer</label><input id="tel" name="Telefoonnummer" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" required></div>
+        <div class="veld"><label for="doel">Wat is je doel?</label><input id="doel" name="Doel" maxlength="1000" placeholder="Bijv. sterker worden, afvallen, fitter worden" required></div>
+        <div class="veld breed"><label for="opm">Opmerkingen <span class="hulp">(optioneel, bijvoorbeeld wanneer je het liefst traint of een vraag vooraf)</span></label><textarea id="opm" maxlength="2000" name="Eventuele opmerkingen"></textarea></div>
       </div>
       <button class="knop knop-fjord" type="submit">Intake aanvragen</button>
       <p class="status" data-form-status role="status" aria-live="polite" aria-atomic="true"></p>
