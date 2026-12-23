@@ -1,6 +1,10 @@
 /* Fit Met Zorge - ontwerpvoorbeeld huisstijl fjord (16-12-2026)
    Kleuren: fjord, diep fjord, fjordnevel, sneeuw. Koppen Zilla Slab, tekst Figtree.
    Het herkenningsteken is de "piste": een schuine helling onder elke paginakop. */
+/* Lettertypes staan op de eigen site (SIL Open Font License, zie fonts/ en licenties.html). Geen Google Fonts. */
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin.woff2) format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Zilla Slab";src:url(fonts/zilla-slab-600-latin.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Zilla Slab";src:url(fonts/zilla-slab-700-latin.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{
   --fjord:#30566A; --diep:#23414F; --nevel:#C9DAE1; --sneeuw:#F7F8F6;
   --inkt:#1C2E37; --grijs:#4E626C; --lijn:#D6E0E4; --wit:#FFFFFF; --zacht:#EEF3F5;
@@ -331,6 +335,7 @@ footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 footer a{text-decoration:none}
 footer a:hover{color:var(--sneeuw);text-decoration:underline}
 footer .onder{grid-column:1/-1;border-top:1px solid rgba(201,218,225,.2);padding-top:20px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.88rem}
+footer .onder .bedrijf{flex-basis:100%;margin:0 0 4px;line-height:1.6}
 
 /* tablet en kleiner */
 @media (max-width:1180px){
@@ -429,6 +434,7 @@ body.signup-open{position:fixed;width:100%;overflow:hidden}
 .document p{max-width:70ch;margin-top:14px;color:var(--grijs)}
 .document h2{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;color:var(--fjord)}
 .document .acties{margin-top:22px}
+.licentietekst{max-width:90ch;margin:16px 0 0;padding:16px 20px;background:var(--wit);border:1px solid var(--lijn);border-radius:14px;font:.8rem/1.55 ui-monospace,Consolas,monospace;color:var(--grijs);white-space:pre-wrap;overflow-wrap:anywhere}
 .pdf{display:block;width:100%;height:80vh;min-height:420px;margin-top:28px;border:1px solid var(--lijn);border-radius:18px;background:var(--wit)}
 @media (max-width:760px){
   .signup-dialog{grid-template-columns:minmax(0,1fr)}
